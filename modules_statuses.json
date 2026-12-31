@@ -1,0 +1,10 @@
+{
+    "Companies": true,
+    "Users": true,
+    "Departments": true,
+    "Tickets": true,
+    "SLA": true,
+    "Integrations": true,
+    "Notifications": true,
+    "Reports": true
+}
