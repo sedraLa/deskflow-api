@@ -3,14 +3,14 @@
 namespace Modules\Departments\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\Departments\Models\AssignmentStrategy;
 
 class DepartmentsDatabaseSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // $this->call([]);
+        foreach (['round_robin' => 'Round Robin', 'least_busy' => 'Least Busy', 'none' => 'None'] as $code => $name) {
+            AssignmentStrategy::firstOrCreate(['code' => $code], ['name' => $name]);
+        }
     }
 }
