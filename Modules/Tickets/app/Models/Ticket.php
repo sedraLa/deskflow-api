@@ -2,8 +2,10 @@
 
 namespace Modules\Tickets\Models;
 
-use App\Models\User;
+use App\Models\Scopes\TenantScope;
+use App\Services\TenantContext;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,10 +20,28 @@ use Modules\SLA\Models\TicketSla;
 use Modules\Tickets\Enums\TicketPriority;
 use Modules\Tickets\Enums\TicketStatus;
 use Modules\Users\Models\Agent;
+use App\Models\User;
 
-#[Fillable(['company_id', 'customer_id', 'department_id', 'assigned_to', 'parent_ticket_id', 'ticket_number', 'subject', 'description', 'status', 'priority', 'resolved_at', 'closed_at', 'waiting_for_customer_since', 'customer_reminder_sent_at'])]
+// company_id is intentionally excluded from fillable — it is always assigned from TenantContext.
+#[Fillable(['customer_id', 'department_id', 'assigned_to', 'parent_ticket_id', 'ticket_number', 'subject', 'description', 'status', 'priority', 'resolved_at', 'closed_at', 'waiting_for_customer_since', 'customer_reminder_sent_at'])]
 class Ticket extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory(): \Modules\Tickets\Database\Factories\TicketFactory
+    {
+        return \Modules\Tickets\Database\Factories\TicketFactory::new();
+    }
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new TenantScope());
+
+        static::creating(function (Ticket $ticket): void {
+            /** @var TenantContext $context */
+            $context = app(TenantContext::class);
+            $ticket->company_id = $context->getCompanyId();
+        });
+    }
     protected function casts(): array
     {
         return [
