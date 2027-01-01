@@ -4,6 +4,7 @@ namespace Modules\Companies\Models;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,6 +24,12 @@ use Modules\Users\Models\EmployeeInvitation;
 #[Fillable(['name', 'email', 'timezone', 'status', 'subscription_plan_id'])]
 class Company extends Model
 {
+    use HasFactory;
+
+    protected static function newFactory(): \Modules\Companies\Database\Factories\CompanyFactory
+    {
+        return \Modules\Companies\Database\Factories\CompanyFactory::new();
+    }
     protected function casts(): array
     {
         return [
